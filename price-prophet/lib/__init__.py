@@ -1,0 +1,1 @@
+"""Price Prophet — AI price tracking agent powered by Bright Data MCP."""

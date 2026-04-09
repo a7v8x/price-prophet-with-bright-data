@@ -1,0 +1,54 @@
+# Price Prophet Watchlist
+# Add products to track. The agent checks prices periodically
+# and notifies you when deals are found.
+#
+# Fields:
+#   name:       Display name
+#   urls:       Product URLs (Amazon, Walmart, eBay, Best Buy, or any site)
+#   target:     Target price — notify when price drops below this
+#   tags:       Optional tags for filtering
+#
+# The agent auto-detects which Bright Data MCP tool to use based on the URL.
+
+products:
+  - name: "Sony WH-1000XM5 Headphones"
+    urls:
+      - https://www.amazon.com/dp/B0BX2L8PBT
+      - https://www.walmart.com/ip/Sony-WH-1000XM5/1234567890
+      - https://www.bestbuy.com/site/sony-wh-1000xm5/6505727.p
+    target: 280.00
+    tags: [electronics, headphones]
+
+  - name: "PlayStation 5 Console"
+    urls:
+      - https://www.amazon.com/dp/B0CL61F39H
+      - https://www.walmart.com/ip/PlayStation-5/1339091294
+      - https://www.bestbuy.com/site/playstation-5/6566039.p
+    target: 400.00
+    tags: [gaming, console]
+
+  - name: "Apple AirPods Pro 2"
+    urls:
+      - https://www.amazon.com/dp/B0D1XD1ZV3
+      - https://www.bestbuy.com/site/apple-airpods-pro-2/6447382.p
+    target: 190.00
+    tags: [electronics, audio]
+
+  - name: "LG C4 65-inch OLED TV"
+    urls:
+      - https://www.amazon.com/dp/B0CVS2K3Y3
+      - https://www.bestbuy.com/site/lg-65-class-c4-series-oled/6576063.p
+    target: 1300.00
+    tags: [electronics, tv]
+
+# Keyword searches — agent will search and find the best price
+searches:
+  - query: "mechanical keyboard under 100"
+    stores: [amazon, walmart, bestbuy]
+    target: 80.00
+    tags: [electronics, keyboard]
+
+  - query: "running shoes mens size 10"
+    stores: [amazon, ebay]
+    target: 90.00
+    tags: [shoes, fitness]

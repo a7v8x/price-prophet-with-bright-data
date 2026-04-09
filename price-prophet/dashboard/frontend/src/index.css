@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- Theme tokens ----------
+   Light theme is the default on :root.
+   `.dark` on <html> opts into dark mode.
+   Pages use semantic classes (.surface, .text-base, .text-muted, etc.)
+   so theme switching is a single class flip — no per-element rewrites. */
+
+:root {
+  --bg:           #f8fafc;
+  --bg-grad-1:    rgba(16, 185, 129, 0.10);
+  --bg-grad-2:    rgba(59, 130, 246, 0.08);
+  --surface:      #ffffff;
+  --surface-2:    #f1f5f9;
+  --border:       #e2e8f0;
+  --border-strong:#cbd5e1;
+  --text:         #0f172a;
+  --text-muted:   #475569;
+  --text-subtle:  #64748b;
+  --text-faint:   #94a3b8;
+  --accent:       #059669;
+  --accent-soft:  rgba(16, 185, 129, 0.12);
+  --danger-bg:    #fef2f2;
+  --danger-bd:    #fecaca;
+  --danger-tx:    #b91c1c;
+  --tooltip-bg:   #ffffff;
+  --tooltip-bd:   #e2e8f0;
+}
+
+.dark {
+  --bg:           #030712;
+  --bg-grad-1:    rgba(16, 185, 129, 0.06);
+  --bg-grad-2:    rgba(59, 130, 246, 0.05);
+  --surface:      rgba(17, 24, 39, 0.70);
+  --surface-2:    #111827;
+  --border:       #1f2937;
+  --border-strong:#374151;
+  --text:         #f3f4f6;
+  --text-muted:   #9ca3af;
+  --text-subtle:  #6b7280;
+  --text-faint:   #4b5563;
+  --accent:       #10b981;
+  --accent-soft:  rgba(16, 185, 129, 0.15);
+  --danger-bg:    rgba(127, 29, 29, 0.20);
+  --danger-bd:    rgba(127, 29, 29, 0.60);
+  --danger-tx:    #fecaca;
+  --tooltip-bg:   #111827;
+  --tooltip-bd:   #374151;
+}
+
+@layer base {
+  html { font-feature-settings: "cv11", "ss01"; color-scheme: light; }
+  html.dark { color-scheme: dark; }
+  button, [role="button"], a, summary, label[for], select { cursor: pointer; }
+  button:disabled, [role="button"][aria-disabled="true"] { cursor: not-allowed; }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    @apply antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 80% -10%, var(--bg-grad-1), transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, var(--bg-grad-2), transparent 60%);
+    background-attachment: fixed;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  ::selection { background: var(--accent-soft); color: var(--text); }
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .surface     { background-color: var(--surface); }
+  .surface-2   { background-color: var(--surface-2); }
+  .text-fg     { color: var(--text); }
+  .text-muted  { color: var(--text-muted); }
+  .text-subtle { color: var(--text-subtle); }
+  .text-faint  { color: var(--text-faint); }
+  .border-base { border-color: var(--border); }
+  .border-strong { border-color: var(--border-strong); }
+
+  .card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    @apply rounded-xl p-5 backdrop-blur-sm;
+    box-shadow: 0 1px 0 0 rgba(255,255,255,0.03) inset, 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  .card-hover {
+    transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
+  }
+  .card-hover:hover { border-color: var(--border-strong); }
+
+  .chip {
+    display: inline-flex; align-items: center;
+    padding: 0.125rem 0.5rem; border-radius: 0.375rem;
+    font-size: 0.75rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  .focus-ring:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+  }
+
+  .nav-link {
+    @apply px-3 py-1.5 rounded-lg text-sm font-medium transition-colors;
+    color: var(--text-muted);
+  }
+  .nav-link:hover { color: var(--text); background: var(--surface-2); }
+  .nav-link.active {
+    color: var(--accent);
+    background: transparent;
+  }
+}
+
+@layer utilities {
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}

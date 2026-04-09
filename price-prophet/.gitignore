@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# uv (keep uv.lock committed)
+.uv-cache/
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+
+# Node / Vite
+node_modules/
+.vite/
+dist/
+dist-ssr/
+*.local
+
+# Data (agent runtime output — keep dirs via .gitkeep)
+data/history/*.json
+data/deals/*.json
+!data/history/.gitkeep
+!data/deals/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# Claude Code local
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
