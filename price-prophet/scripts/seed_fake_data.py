@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 import random
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,7 +88,7 @@ def slugify(name: str) -> str:
 
 def gen_history(product: dict, days: int = 30) -> dict:
     points = []
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     atl = None
     atl_store = ""
     atl_date = ""

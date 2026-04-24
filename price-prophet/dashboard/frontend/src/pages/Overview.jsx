@@ -8,32 +8,30 @@ import {
 import { PageLoading, ErrorState, EmptyState, StatCard } from '../components/states'
 import { money, num, relativeTime, shortTime } from '../lib/format'
 import { motion } from 'motion/react'
+import { Package, Activity, Zap, DollarSign, Store } from 'lucide-react'
 
-// Shared motion variants — only transform/opacity (compositor-only).
-// Compositor-only, no positional shift: opacity + scale only.
 const container = {
   hidden: { opacity: 0 },
   show: {
     opacity: 1,
-    transition: { staggerChildren: 0.05, delayChildren: 0.02 },
+    transition: { staggerChildren: 0.06, delayChildren: 0.02 },
   },
 }
 const item = {
-  hidden: { opacity: 0, scale: 0.985 },
-  show: { opacity: 1, scale: 1, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } },
+  hidden: { opacity: 0, y: 8 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } },
 }
 
-
 const DEAL_EMOJI = { price_drop: '📉', target_hit: '🎯', all_time_low: '🏆', back_in_stock: '📦' }
-// Fresh palette: teal, indigo, rose, lime, sky.
-const PIE_COLORS = ['#14b8a6', '#6366f1', '#f43f5e', '#84cc16', '#0ea5e9']
+const CHART_COLORS = ['#6c5ce7', '#a78bfa', '#0ea5e9', '#2dd4bf', '#94a3b8']
 
 const TOOLTIP_STYLE = {
-  background: 'var(--tooltip-bg)',
-  border: '1px solid var(--tooltip-bd)',
-  borderRadius: '8px',
-  fontSize: 12,
+  background: 'var(--surface)',
+  border: '1px solid var(--border)',
+  borderRadius: '12px',
+  fontSize: 13,
   color: 'var(--text)',
+  boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
 }
 
 export default function Overview({ source = 'real' }) {
@@ -60,7 +58,6 @@ export default function Overview({ source = 'real' }) {
     .map(([name, value]) => ({ name: name.replace(/_/g, ' '), value }))
     .filter(d => d.value > 0)
 
-  // Cumulative savings over time (sorted ascending by timestamp).
   const cumulativeSavings = (() => {
     const sorted = [...allDeals]
       .filter(d => d.timestamp)
@@ -72,7 +69,6 @@ export default function Overview({ source = 'real' }) {
     })
   })()
 
-  // Deals grouped by store.
   const dealsByStore = Object.entries(
     allDeals.reduce((acc, d) => {
       if (!d.store) return acc
@@ -84,7 +80,6 @@ export default function Overview({ source = 'real' }) {
     .sort((a, b) => b.count - a.count)
     .slice(0, 8)
 
-  // Top products by check count.
   const topProducts = (products.data || [])
     .filter(p => typeof p.check_count === 'number')
     .sort((a, b) => b.check_count - a.check_count)
@@ -96,34 +91,19 @@ export default function Overview({ source = 'real' }) {
     }))
 
   return (
-    <motion.div className="space-y-6" variants={container} initial="hidden" animate="show">
-      {isMock && (
-        <div
-          role="status"
-          className="card flex items-center gap-3"
-          style={{ background: 'var(--accent-soft)', borderColor: 'var(--accent)' }}
-        >
-          <span aria-hidden className="text-xl">🧪</span>
-          <div className="text-sm">
-            <p className="font-medium text-fg">Demo data</p>
-            <p className="text-subtle text-xs">
-              You're viewing the mocked dashboard. <Link to="/" className="underline">Switch to live data →</Link>
-            </p>
-          </div>
-        </div>
-      )}
+    <motion.div className="space-y-8" variants={container} initial="hidden" animate="show">
       <motion.header variants={item} className="flex items-end justify-between gap-4 flex-wrap">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-fg">
             {isMock ? 'Demo Dashboard' : 'Dashboard'}
           </h2>
-          <p className="text-sm text-subtle mt-0.5">
+          <p className="text-sm text-subtle mt-1">
             {isMock
               ? 'Synthetic data — no backend required.'
               : 'Live overview of tracked products and deals.'}
           </p>
         </div>
-        <div className="flex items-center gap-3 text-xs text-subtle">
+        <div className="flex items-center gap-3 text-sm text-subtle">
           <span className="flex items-center gap-1.5">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 animate-ping" />
@@ -134,8 +114,8 @@ export default function Overview({ source = 'real' }) {
           <motion.button
             onClick={stats.refetch}
             className="chip focus-ring"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.96 }}
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
             transition={{ type: 'spring', stiffness: 500, damping: 25 }}
           >
             Refresh
@@ -144,38 +124,38 @@ export default function Overview({ source = 'real' }) {
       </motion.header>
 
       <motion.div variants={container} className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <motion.div variants={item}><StatCard label="Products Tracked" value={num(s.tracked_products)}    accent="blue" /></motion.div>
-        <motion.div variants={item}><StatCard label="Price Checks"     value={num(s.total_price_checks)}  accent="cyan" /></motion.div>
-        <motion.div variants={item}><StatCard label="Deals Found"      value={num(s.total_deals_found)}   accent="emerald" /></motion.div>
-        <motion.div variants={item}><StatCard label="Total Savings"    value={money(s.total_savings)}     accent="amber" /></motion.div>
-        <motion.div variants={item}><StatCard label="Stores"           value={num(s.stores_monitored)}    accent="purple" /></motion.div>
+        <motion.div variants={item}><StatCard label="Products Tracked" value={num(s.tracked_products)}   icon={Package} /></motion.div>
+        <motion.div variants={item}><StatCard label="Price Checks"     value={num(s.total_price_checks)} icon={Activity} /></motion.div>
+        <motion.div variants={item}><StatCard label="Deals Found"      value={num(s.total_deals_found)}  icon={Zap} /></motion.div>
+        <motion.div variants={item}><StatCard label="Total Savings"    value={money(s.total_savings)}    icon={DollarSign} /></motion.div>
+        <motion.div variants={item}><StatCard label="Stores"           value={num(s.stores_monitored)}   icon={Store} /></motion.div>
       </motion.div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <motion.section variants={item} className="card card-hover" aria-labelledby="deals-by-type">
-          <h3 id="deals-by-type" className="text-sm font-semibold text-muted mb-4">Deals by Type</h3>
+          <h3 id="deals-by-type" className="text-base font-semibold text-fg mb-5">Deals by Type</h3>
           {typeData.length > 0 ? (
-            <div className="flex items-center gap-6 flex-wrap">
-              <div className="w-40 h-40">
+            <div className="flex items-center gap-8 flex-wrap">
+              <div className="w-44 h-44">
                 <ResponsiveContainer>
                   <PieChart>
                     <Pie
                       data={typeData} cx="50%" cy="50%"
-                      innerRadius={42} outerRadius={66} paddingAngle={3} dataKey="value"
+                      innerRadius={44} outerRadius={70} paddingAngle={3} dataKey="value"
                       stroke="none"
                     >
                       {typeData.map((_, i) => (
-                        <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} cursor="pointer" />
+                        <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} cursor="pointer" />
                       ))}
                     </Pie>
                     <Tooltip contentStyle={TOOLTIP_STYLE} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
-              <ul className="space-y-2">
+              <ul className="space-y-2.5">
                 {typeData.map((d, i) => (
-                  <li key={d.name} className="flex items-center gap-2 text-sm">
-                    <span aria-hidden className="w-3 h-3 rounded-full" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
+                  <li key={d.name} className="flex items-center gap-2.5 text-sm">
+                    <span aria-hidden className="w-3 h-3 rounded-full" style={{ background: CHART_COLORS[i % CHART_COLORS.length] }} />
                     <span className="text-fg capitalize">{d.name}</span>
                     <span className="text-subtle tabular-nums">({d.value})</span>
                   </li>
@@ -188,9 +168,9 @@ export default function Overview({ source = 'real' }) {
         </motion.section>
 
         <motion.section variants={item} className="card card-hover" aria-labelledby="recent-deals">
-          <div className="flex items-center justify-between mb-4">
-            <h3 id="recent-deals" className="text-sm font-semibold text-muted">Recent Deals</h3>
-            <Link to="/deals" className="text-xs text-emerald-500 hover:underline focus-ring">View all →</Link>
+          <div className="flex items-center justify-between mb-5">
+            <h3 id="recent-deals" className="text-base font-semibold text-fg">Recent Deals</h3>
+            <Link to="/deals" className="text-sm font-medium hover:underline focus-ring" style={{ color: 'var(--accent-text)' }}>View all →</Link>
           </div>
           {dealsApi.error ? (
             <ErrorState error={dealsApi.error} onRetry={dealsApi.refetch} title="Couldn't load deals" />
@@ -205,18 +185,19 @@ export default function Overview({ source = 'real' }) {
                 <motion.li
                   key={i}
                   variants={item}
-                  className="flex items-center justify-between text-sm gap-3"
+                  className="flex items-center justify-between gap-3 py-2 border-b last:border-0"
+                  style={{ borderColor: 'var(--border)' }}
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span aria-hidden>{DEAL_EMOJI[d.deal_type] || '💰'}</span>
-                    <span className="truncate text-fg" title={d.product_name}>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span aria-hidden className="text-base">{DEAL_EMOJI[d.deal_type] || '💰'}</span>
+                    <span className="truncate text-fg text-[15px]" title={d.product_name}>
                       {d.product_name}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 flex-shrink-0 tabular-nums">
-                    <span className="text-subtle hidden sm:inline">{d.store}</span>
-                    <span className="font-medium">{money(d.current_price)}</span>
-                    {d.savings > 0 && <span className="text-emerald-500 text-xs">−{money(d.savings)}</span>}
+                  <div className="flex items-center gap-3 flex-shrink-0 tabular-nums">
+                    <span className="text-subtle text-sm hidden sm:inline">{d.store}</span>
+                    <span className="font-semibold text-[15px]">{money(d.current_price)}</span>
+                    {d.savings > 0 && <span className="badge-up text-xs">−{money(d.savings)}</span>}
                   </div>
                 </motion.li>
               ))}
@@ -227,29 +208,28 @@ export default function Overview({ source = 'real' }) {
         </motion.section>
       </div>
 
-      {/* Cumulative savings over time */}
       <motion.section variants={item} className="card card-hover" aria-labelledby="savings-trend">
-        <div className="flex items-center justify-between mb-4">
-          <h3 id="savings-trend" className="text-sm font-semibold text-muted">Cumulative Savings</h3>
+        <div className="flex items-center justify-between mb-5">
+          <h3 id="savings-trend" className="text-base font-semibold text-fg">Cumulative Savings</h3>
           {cumulativeSavings.length > 0 && (
-            <span className="text-xs text-subtle tabular-nums">
+            <span className="text-sm text-subtle tabular-nums">
               {cumulativeSavings.length} deal{cumulativeSavings.length === 1 ? '' : 's'}
             </span>
           )}
         </div>
-        <div className="h-56">
+        <div className="h-64">
           {cumulativeSavings.length > 1 ? (
             <ResponsiveContainer>
               <AreaChart data={cumulativeSavings} margin={{ top: 5, right: 12, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="savingsFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#14b8a6" stopOpacity={0.45} />
-                    <stop offset="100%" stopColor="#14b8a6" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#6c5ce7" stopOpacity={0.25} />
+                    <stop offset="100%" stopColor="#6c5ce7" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="time" tick={{ fontSize: 11, fill: 'var(--text-subtle)' }} stroke="var(--border)" minTickGap={24} />
-                <YAxis tick={{ fontSize: 11, fill: 'var(--text-subtle)' }} stroke="var(--border)" tickFormatter={v => `$${v}`} />
+                <XAxis dataKey="time" tick={{ fontSize: 12.5, fill: 'var(--text-subtle)' }} stroke="var(--border)" minTickGap={24} />
+                <YAxis tick={{ fontSize: 12.5, fill: 'var(--text-subtle)' }} stroke="var(--border)" tickFormatter={v => `$${v}`} />
                 <Tooltip
                   contentStyle={TOOLTIP_STYLE}
                   labelStyle={{ color: 'var(--text-muted)' }}
@@ -259,7 +239,7 @@ export default function Overview({ source = 'real' }) {
                 <Area
                   type="monotone"
                   dataKey="total"
-                  stroke="#14b8a6"
+                  stroke="#6c5ce7"
                   strokeWidth={2}
                   fill="url(#savingsFill)"
                   isAnimationActive={true}
@@ -276,25 +256,24 @@ export default function Overview({ source = 'real' }) {
         </div>
       </motion.section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Deals by store */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <motion.section variants={item} className="card card-hover" aria-labelledby="deals-by-store">
-          <h3 id="deals-by-store" className="text-sm font-semibold text-muted mb-4">Deals by Store</h3>
-          <div className="h-56">
+          <h3 id="deals-by-store" className="text-base font-semibold text-fg mb-5">Deals by Store</h3>
+          <div className="h-64">
             {dealsByStore.length > 0 ? (
               <ResponsiveContainer>
                 <BarChart data={dealsByStore} margin={{ top: 5, right: 12, left: 0, bottom: 0 }}>
                   <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
-                  <XAxis dataKey="store" tick={{ fontSize: 11, fill: 'var(--text-subtle)' }} stroke="var(--border)" />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--text-subtle)' }} stroke="var(--border)" />
+                  <XAxis dataKey="store" tick={{ fontSize: 12.5, fill: 'var(--text-subtle)' }} stroke="var(--border)" />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 12.5, fill: 'var(--text-subtle)' }} stroke="var(--border)" />
                   <Tooltip
                     contentStyle={TOOLTIP_STYLE}
                     labelStyle={{ color: 'var(--text-muted)' }}
                     cursor={{ fill: 'var(--accent-soft)' }}
                   />
-                  <Bar dataKey="count" radius={[6, 6, 0, 0]} cursor="pointer">
+                  <Bar dataKey="count" radius={[8, 8, 0, 0]} cursor="pointer">
                     {dealsByStore.map((_, i) => (
-                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                      <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -305,20 +284,19 @@ export default function Overview({ source = 'real' }) {
           </div>
         </motion.section>
 
-        {/* Top products by checks */}
         <motion.section variants={item} className="card card-hover" aria-labelledby="top-products">
-          <h3 id="top-products" className="text-sm font-semibold text-muted mb-4">Most-Checked Products</h3>
-          <div className="h-56">
+          <h3 id="top-products" className="text-base font-semibold text-fg mb-5">Most-Checked Products</h3>
+          <div className="h-64">
             {topProducts.length > 0 ? (
               <ResponsiveContainer>
                 <BarChart data={topProducts} layout="vertical" margin={{ top: 5, right: 16, left: 8, bottom: 0 }}>
                   <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" horizontal={false} />
-                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--text-subtle)' }} stroke="var(--border)" />
+                  <XAxis type="number" allowDecimals={false} tick={{ fontSize: 12.5, fill: 'var(--text-subtle)' }} stroke="var(--border)" />
                   <YAxis
                     type="category"
                     dataKey="name"
                     width={130}
-                    tick={{ fontSize: 11, fill: 'var(--text-subtle)' }}
+                    tick={{ fontSize: 12.5, fill: 'var(--text-subtle)' }}
                     stroke="var(--border)"
                   />
                   <Tooltip
@@ -328,7 +306,7 @@ export default function Overview({ source = 'real' }) {
                     formatter={(v) => [v, 'Checks']}
                     labelFormatter={(_, payload) => payload?.[0]?.payload?.fullName || ''}
                   />
-                  <Bar dataKey="checks" fill="#6366f1" radius={[0, 6, 6, 0]} cursor="pointer" />
+                  <Bar dataKey="checks" fill="#6c5ce7" radius={[0, 8, 8, 0]} cursor="pointer" />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -340,7 +318,7 @@ export default function Overview({ source = 'real' }) {
 
       {s.store_names?.length > 0 && (
         <motion.section variants={item} className="card card-hover" aria-labelledby="stores">
-          <h3 id="stores" className="text-sm font-semibold text-muted mb-3">Monitored Stores</h3>
+          <h3 id="stores" className="text-base font-semibold text-fg mb-4">Monitored Stores</h3>
           <div className="flex flex-wrap gap-2">
             {s.store_names.map((name, i) => (
               <motion.span

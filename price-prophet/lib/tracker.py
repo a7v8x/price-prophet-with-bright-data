@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 import logging
 from dataclasses import dataclass, field, asdict
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
@@ -122,7 +122,7 @@ class PriceTracker:
             return self._dict_to_history(data)
         return PriceHistory(
             product_name=product_name,
-            created_at=datetime.utcnow().isoformat() + "Z",
+            created_at=datetime.now(timezone.utc).isoformat() + "Z",
         )
 
     def save_history(self, history: PriceHistory) -> None:
@@ -164,7 +164,7 @@ class PriceTracker:
             history.tags = tags
 
         deals = []
-        now = datetime.utcnow().isoformat() + "Z"
+        now = datetime.now(timezone.utc).isoformat() + "Z"
 
         for result in results:
             if result.error or result.price is None:
@@ -213,7 +213,7 @@ class PriceTracker:
     ) -> list[Deal]:
         """Detect deal conditions from a new price point."""
         deals = []
-        now = datetime.utcnow().isoformat() + "Z"
+        now = datetime.now(timezone.utc).isoformat() + "Z"
 
         # 1. Price drop from previous check
         if previous and previous.price > 0 and current.price < previous.price:

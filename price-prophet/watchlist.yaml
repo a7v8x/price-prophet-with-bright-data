@@ -11,35 +11,77 @@
 # The agent auto-detects which Bright Data MCP tool to use based on the URL.
 
 products:
-  - name: "Sony WH-1000XM5 Headphones"
-    urls:
-      - https://www.amazon.com/dp/B0BX2L8PBT
-      - https://www.walmart.com/ip/Sony-WH-1000XM5/1234567890
-      - https://www.bestbuy.com/site/sony-wh-1000xm5/6505727.p
-    target: 280.00
-    tags: [electronics, headphones]
-
-  - name: "PlayStation 5 Console"
-    urls:
-      - https://www.amazon.com/dp/B0CL61F39H
-      - https://www.walmart.com/ip/PlayStation-5/1339091294
-      - https://www.bestbuy.com/site/playstation-5/6566039.p
-    target: 400.00
-    tags: [gaming, console]
-
   - name: "Apple AirPods Pro 2"
     urls:
       - https://www.amazon.com/dp/B0D1XD1ZV3
       - https://www.bestbuy.com/site/apple-airpods-pro-2/6447382.p
     target: 190.00
-    tags: [electronics, audio]
+    tags: [apple, audio]
 
-  - name: "LG C4 65-inch OLED TV"
+  - name: "Apple MacBook Air M5 15-inch"
     urls:
-      - https://www.amazon.com/dp/B0CVS2K3Y3
-      - https://www.bestbuy.com/site/lg-65-class-c4-series-oled/6576063.p
-    target: 1300.00
-    tags: [electronics, tv]
+      - https://www.amazon.com/dp/B0DY3DK6PF
+      - https://www.bestbuy.com/site/apple-macbook-air-m5-15/6603791.p
+    target: 1200.00
+    tags: [apple, laptop]
+
+  - name: "Apple iPad Pro M4 13-inch"
+    urls:
+      - https://www.amazon.com/dp/B0D3J9XDMQ
+      - https://www.bestbuy.com/site/apple-ipad-pro-m4-13/6575073.p
+    target: 1100.00
+    tags: [apple, tablet]
+
+  - name: "Apple Watch Ultra 2"
+    urls:
+      - https://www.amazon.com/dp/B0CHX3PBRX
+      - https://www.bestbuy.com/site/apple-watch-ultra-2/6560064.p
+    target: 700.00
+    tags: [apple, watch]
+
+  - name: "Apple iPhone 17 Pro Max"
+    urls:
+      - https://www.amazon.com/dp/B0DGHP998V
+      - https://www.bestbuy.com/site/apple-iphone-17-pro-max/6571618.p
+    target: 1400.00
+    tags: [apple, phone]
+
+  - name: "Apple AirPods Max USB-C"
+    urls:
+      - https://www.amazon.com/dp/B0DGJ8H6YS
+      - https://www.bestbuy.com/site/apple-airpods-max/6572908.p
+    target: 450.00
+    tags: [apple, headphones]
+
+  - name: "PlayStation 5 Pro"
+    urls:
+      - https://www.amazon.com/dp/B0DGZ4PL8G
+      - https://www.bestbuy.com/site/playstation-5-pro/6588564.p
+      - https://www.walmart.com/ip/PlayStation-5-Pro/5090024930
+    target: 600.00
+    tags: [gaming, console]
+
+  - name: "Steam Deck OLED 1TB"
+    urls:
+      - https://www.amazon.com/dp/B0DFDN4R1P
+      - https://www.bestbuy.com/site/valve-steam-deck-oled-1tb/6575306.p
+    target: 550.00
+    tags: [gaming, handheld]
+
+  - name: "Dyson V16 Piston Animal"
+    urls:
+      - https://www.amazon.com/dp/B0CY5JLWXB
+      - https://www.bestbuy.com/site/dyson-v16-piston-animal/6580249.p
+    target: 650.00
+    tags: [home, vacuum]
+
+  - name: "Meta Quest 3 512GB"
+    urls:
+      - https://www.amazon.com/dp/B0CD1JTBSC
+      - https://www.bestbuy.com/site/meta-quest-3-512gb/6549065.p
+      - https://www.walmart.com/ip/Meta-Quest-3-512GB/1837332379
+    target: 550.00
+    tags: [gaming, vr]
 
 # Keyword searches — agent will search and find the best price
 searches:

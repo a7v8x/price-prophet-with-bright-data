@@ -5,6 +5,7 @@ import Products from './pages/Products'
 import ProductDetail from './pages/ProductDetail'
 import Deals from './pages/Deals'
 import { useTheme } from './hooks/useTheme'
+import { Sun, Moon } from 'lucide-react'
 
 const NAV = [
   { path: '/', label: 'Overview' },
@@ -24,9 +25,7 @@ function ThemeToggle() {
       title={`Switch to ${isDark ? 'light' : 'dark'} theme`}
       className="chip hover:opacity-80 focus-ring"
     >
-      <span aria-hidden className="text-base leading-none">
-        {isDark ? '☀️' : '🌙'}
-      </span>
+      {isDark ? <Sun size={14} /> : <Moon size={14} />}
       <span className="ml-1.5 hidden sm:inline">{isDark ? 'Light' : 'Dark'}</span>
     </button>
   )
@@ -37,16 +36,17 @@ export default function App() {
     <div className="min-h-screen">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only fixed top-2 left-2 z-50 px-3 py-1.5 bg-emerald-500 text-white rounded"
+        className="sr-only focus:not-sr-only fixed top-2 left-2 z-50 px-3 py-1.5 text-white rounded"
+        style={{ background: 'var(--accent)' }}
       >
         Skip to content
       </a>
       <header className="border-b border-base surface sticky top-0 z-30 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 flex items-center h-14 gap-6">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <span aria-hidden className="text-lg">🏷️</span>
             <span className="font-bold tracking-tight truncate">Price Prophet</span>
-            <span className="text-[11px] text-subtle hidden sm:inline border-l border-base pl-2 ml-1">
+            <span className="text-xs text-subtle hidden sm:inline border-l border-base pl-2 ml-1">
               Bright Data MCP
             </span>
           </div>
@@ -65,7 +65,6 @@ export default function App() {
                         className="absolute inset-0 rounded-lg"
                         style={{
                           background: 'var(--accent-soft)',
-                          boxShadow: 'inset 0 0 0 1px var(--accent-soft)',
                         }}
                         transition={{ type: 'spring', stiffness: 500, damping: 38 }}
                       />

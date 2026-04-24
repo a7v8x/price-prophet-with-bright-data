@@ -1,8 +1,6 @@
-// Shared loading / error / empty primitives.
-// Theme-aware via semantic CSS classes (.surface, .text-muted, etc.).
-
 import { motion, useMotionValue, useTransform, animate, useReducedMotion } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { Info } from 'lucide-react'
 
 export function Skeleton({ className = '' }) {
   return <div className={`animate-pulse rounded-md surface-2 ${className}`} />
@@ -70,29 +68,13 @@ export function EmptyState({ icon = '📭', title, hint, action }) {
   return (
     <div className="py-16 text-center text-subtle">
       <p className="text-4xl mb-3" aria-hidden>{icon}</p>
-      <p className="text-fg">{title}</p>
+      <p className="text-fg font-medium">{title}</p>
       {hint && <p className="text-sm mt-1">{hint}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   )
 }
 
-// Refreshed palette: indigo, sky, teal, rose, lime.
-const ACCENTS = {
-  blue:    { from: 'rgba(99,102,241,0.12)',  ring: 'rgba(99,102,241,0.28)' },  // indigo
-  cyan:    { from: 'rgba(14,165,233,0.12)',  ring: 'rgba(14,165,233,0.28)' },  // sky
-  emerald: { from: 'rgba(20,184,166,0.12)',  ring: 'rgba(20,184,166,0.28)' },  // teal
-  amber:   { from: 'rgba(244,63,94,0.10)',   ring: 'rgba(244,63,94,0.28)' },   // rose
-  purple:  { from: 'rgba(132,204,22,0.12)',  ring: 'rgba(132,204,22,0.30)' },  // lime
-}
-
-/**
- * Animated count-up for numeric strings. Falls back to the raw string when:
- *   - the value isn't numeric (e.g. "$1,234")
- *   - the user prefers reduced motion
- * Preserves the original formatting (commas, $, etc) by templating around
- * the parsed numeric portion.
- */
 function CountUp({ value }) {
   const reduce = useReducedMotion()
   const str = String(value ?? '')
@@ -121,21 +103,27 @@ function CountUp({ value }) {
   return <motion.span>{formatted}</motion.span>
 }
 
-export function StatCard({ label, value, accent = 'blue', hint }) {
-  const a = ACCENTS[accent] || ACCENTS.blue
+export function StatCard({ label, value, icon: Icon, change, hint }) {
   return (
-    <motion.div
-      className="card card-hover"
-      style={{
-        backgroundImage: `linear-gradient(135deg, ${a.from}, transparent 60%)`,
-        boxShadow: `inset 0 0 0 1px ${a.ring}`,
-      }}
-    >
-      <p className="text-[11px] text-muted uppercase tracking-wider">{label}</p>
-      <p className="text-2xl font-bold mt-1 tabular-nums text-fg">
-        <CountUp value={value} />
-      </p>
-      {hint && <p className="text-xs text-subtle mt-1">{hint}</p>}
+    <motion.div className="card card-hover h-full">
+      <div className="flex items-center justify-between mb-4 min-w-0">
+        <div className="flex items-center gap-2.5 text-subtle min-w-0">
+          {Icon && <Icon size={18} strokeWidth={1.8} className="flex-shrink-0" />}
+          <span className="text-sm font-medium truncate">{label}</span>
+        </div>
+        <Info size={15} className="text-faint opacity-50 flex-shrink-0" />
+      </div>
+      <div className="flex items-baseline gap-3">
+        <p className="text-3xl font-bold tabular-nums text-fg tracking-tight whitespace-nowrap">
+          <CountUp value={value} />
+        </p>
+        {change != null && change !== 0 && (
+          <span className={change > 0 ? 'badge-up' : 'badge-down'}>
+            {change > 0 ? '↗' : '↘'} {Math.abs(change).toFixed(1)}%
+          </span>
+        )}
+      </div>
+      {hint && <p className="text-xs text-subtle mt-2">{hint}</p>}
     </motion.div>
   )
 }

@@ -22,7 +22,7 @@ import re
 import time
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Optional
 from urllib.parse import urlparse
 
@@ -80,7 +80,7 @@ class PriceScraper:
         self.api_token = api_token or os.environ.get("BRIGHTDATA_API_TOKEN", "")
         self.mode = mode
         self.groups = groups or ["ecommerce"]
-        self._http = httpx.Client(timeout=120.0)
+        self._http = httpx.Client(timeout=180.0)
         self.call_count = 0
         self.errors = 0
         self._session_id: Optional[str] = None
@@ -93,7 +93,7 @@ class PriceScraper:
 
     def check_price(self, url: str, product_name: str = "") -> PriceResult:
         """Check the price of a product at a specific URL."""
-        now = datetime.utcnow().isoformat() + "Z"
+        now = datetime.now(timezone.utc).isoformat() + "Z"
         store = self._detect_store(url)
         tool = self._pick_tool(url)
 
@@ -145,7 +145,7 @@ class PriceScraper:
         e.g. by the Claude Code Bright Data plugin — and the raw response is
         handed to Price Prophet for parsing, history, and notifications.
         """
-        now = datetime.utcnow().isoformat() + "Z"
+        now = datetime.now(timezone.utc).isoformat() + "Z"
         result = PriceResult(
             product_name=product_name,
             store=self._detect_store(url),
@@ -292,7 +292,7 @@ class PriceScraper:
         except Exception as e:  # noqa: BLE001
             logger.debug("notifications/initialized failed (non-fatal): %s", e)
 
-    def _call_mcp(self, tool: str, params: dict) -> Any:
+    def _call_mcp(self, tool: str, params: dict, *, _retries: int = 2) -> Any:
         """Call a Bright Data MCP tool."""
         self.call_count += 1
         self._ensure_session()
@@ -305,13 +305,24 @@ class PriceScraper:
             "params": {"name": tool, "arguments": params},
         }
 
-        response = self._http.post(mcp_url, json=rpc, headers=self._mcp_headers())
-        # If session expired, reset and retry once.
-        if response.status_code in (400, 404) and self._session_id:
-            self._session_id = None
-            self._ensure_session()
-            response = self._http.post(mcp_url, json=rpc, headers=self._mcp_headers())
-        response.raise_for_status()
+        last_exc: Optional[Exception] = None
+        for attempt in range(_retries):
+            try:
+                response = self._http.post(mcp_url, json=rpc, headers=self._mcp_headers())
+                # If session expired, reset and retry once.
+                if response.status_code in (400, 404) and self._session_id:
+                    self._session_id = None
+                    self._ensure_session()
+                    response = self._http.post(mcp_url, json=rpc, headers=self._mcp_headers())
+                response.raise_for_status()
+                break
+            except httpx.TimeoutException as e:
+                last_exc = e
+                logger.warning("MCP call %s timed out (attempt %d/%d)", tool, attempt + 1, _retries)
+                if attempt + 1 < _retries:
+                    time.sleep(2)
+                    continue
+                raise last_exc
         data = self._parse_mcp_response(response)
 
         if "error" in data:
@@ -342,6 +353,8 @@ class PriceScraper:
                 result.price = price
             return
 
+        if isinstance(raw, list) and raw:
+            raw = raw[0]
         if not isinstance(raw, dict):
             return
 
@@ -353,15 +366,36 @@ class PriceScraper:
                 if result.price is not None:
                     break
 
+        # Fallback: buybox_prices → inactive_buy_box → cheapest other_sellers_prices
+        if result.price is None:
+            bb = raw.get("buybox_prices")
+            if isinstance(bb, dict):
+                result.price = self._parse_price(bb.get("final_price"))
+            if result.price is None:
+                ibb = raw.get("inactive_buy_box")
+                if isinstance(ibb, dict):
+                    result.price = self._parse_price(ibb.get("price"))
+            if result.price is None:
+                sellers = raw.get("other_sellers_prices")
+                if isinstance(sellers, list) and sellers:
+                    prices = [self._parse_price(s.get("price")) for s in sellers if isinstance(s, dict)]
+                    prices = [p for p in prices if p is not None]
+                    if prices:
+                        result.price = min(prices)
+
         # Original/list price
-        for key in ["original_price", "list_price", "regular_price", "was_price"]:
+        for key in ["original_price", "list_price", "initial_price", "regular_price", "was_price"]:
             val = raw.get(key)
             if val is not None:
                 result.original_price = self._parse_price(val)
                 break
+        if result.original_price is None:
+            pb = raw.get("prices_breakdown")
+            if isinstance(pb, dict):
+                result.original_price = self._parse_price(pb.get("list_price"))
 
         # Availability
-        avail = raw.get("availability", raw.get("in_stock", raw.get("stock_status", "")))
+        avail = raw.get("availability", raw.get("in_stock", raw.get("is_available", raw.get("stock_status", ""))))
         if isinstance(avail, bool):
             result.in_stock = avail
         elif isinstance(avail, str):
@@ -376,7 +410,7 @@ class PriceScraper:
         result.review_count = self._parse_int(raw.get("reviews_count", raw.get("num_reviews", raw.get("rating_count"))))
 
         # Seller
-        result.seller = raw.get("seller", raw.get("sold_by", raw.get("merchant", "")))
+        result.seller = raw.get("seller", raw.get("buybox_seller", raw.get("sold_by", raw.get("merchant", ""))))
 
         # Currency
         result.currency = raw.get("currency", "USD")
@@ -386,7 +420,7 @@ class PriceScraper:
         if not isinstance(item, dict):
             return None
 
-        now = datetime.utcnow().isoformat() + "Z"
+        now = datetime.now(timezone.utc).isoformat() + "Z"
         name = item.get("title", item.get("name", query))
         url = item.get("url", item.get("link", ""))
         price = None

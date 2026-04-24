@@ -20,7 +20,7 @@ import logging
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
@@ -84,7 +84,7 @@ def run_check_cycle(
     """
     summary = {
         "cycle": cycle_num,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "products_checked": 0,
         "prices_fetched": 0,
         "deals_found": 0,
@@ -199,7 +199,7 @@ def run_ingest(
 
     summary = {
         "cycle": 0,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat() + "Z",
         "products_checked": 0,
         "prices_fetched": 0,
         "deals_found": 0,
@@ -303,17 +303,24 @@ def print_deals_table(tracker: PriceTracker) -> None:
 
 def print_banner():
     banner = """
- ██████╗ ███████╗ █████╗ ██╗          ██╗  ██╗██╗   ██╗███╗   ██╗████████╗███████╗██████╗
- ██╔══██╗██╔════╝██╔══██╗██║          ██║  ██║██║   ██║████╗  ██║╚══██╔══╝██╔════╝██╔══██╗
- ██║  ██║█████╗  ███████║██║          ███████║██║   ██║██╔██╗ ██║   ██║   █████╗  ██████╔╝
- ██║  ██║██╔══╝  ██╔══██║██║          ██╔══██║██║   ██║██║╚██╗██║   ██║   ██╔══╝  ██╔══██╗
- ██████╔╝███████╗██║  ██║███████╗     ██║  ██║╚██████╔╝██║ ╚████║   ██║   ███████╗██║  ██║
- ╚═════╝ ╚══════╝╚═╝  ╚═╝╚══════╝     ╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝   ╚═╝   ╚══════╝╚═╝  ╚═╝
+[bold green] ██████╗ ██████╗ ██╗ ██████╗███████╗[/]
+[bold green] ██╔══██╗██╔══██╗██║██╔════╝██╔════╝[/]
+[bold green] ██████╔╝██████╔╝██║██║     █████╗  [/]
+[bold green] ██╔═══╝ ██╔══██╗██║██║     ██╔══╝  [/]
+[bold green] ██║     ██║  ██║██║╚██████╗███████╗[/]
+[bold green] ╚═╝     ╚═╝  ╚═╝╚═╝ ╚═════╝╚══════╝[/]
 
-  AI Price Tracker × Bright Data MCP
-  Never miss a deal again.
+[bold bright_white] ██████╗ ██████╗  ██████╗ ██████╗ ██╗  ██╗███████╗████████╗[/]
+[bold bright_white] ██╔══██╗██╔══██╗██╔═══██╗██╔══██╗██║  ██║██╔════╝╚══██╔══╝[/]
+[bold bright_white] ██████╔╝██████╔╝██║   ██║██████╔╝███████║█████╗     ██║   [/]
+[bold bright_white] ██╔═══╝ ██╔══██╗██║   ██║██╔═══╝ ██╔══██║██╔══╝     ██║   [/]
+[bold bright_white] ██║     ██║  ██║╚██████╔╝██║     ██║  ██║███████╗   ██║   [/]
+[bold bright_white] ╚═╝     ╚═╝  ╚═╝ ╚═════╝ ╚═╝     ╚═╝  ╚═╝╚══════╝   ╚═╝   [/]
+
+  [dim]AI Price Tracker × Bright Data MCP[/]
+  [dim italic]Never miss a deal again.[/]
 """
-    console.print(Panel(banner, style="bold green"))
+    console.print(Panel(banner, border_style="green"))
 
 
 # ---------------------------------------------------------------------------
@@ -436,7 +443,7 @@ def main() -> None:
         while True:
             cycle += 1
             console.print(Panel(
-                f"[bold]Cycle {cycle}[/bold] — {datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S UTC')}",
+                f"[bold]Cycle {cycle}[/bold] — {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
                 style="green",
             ))
 
